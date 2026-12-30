@@ -1,9 +1,33 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MessageCircle, X, Send, Bot, User } from "lucide-react";
+import { usePortfolio } from "./context/usePortfolio";
 import "./ChatBot.css";
 
-const SYSTEM_PROMPT = `You are a helpful and concise AI assistant for Kesava Sravan's portfolio website. 
+function buildSystemPrompt(data) {
+  const { profile, summary, experiences, skills, projects, education } = data;
+  const currentExp = experiences?.[0];
+  const expText = (experiences || [])
+    .map(
+      (exp) =>
+        `${exp.title} at ${exp.company} (${exp.duration}):\n` +
+        (exp.bullets || []).map((b) => `- ${b}`).join("\n")
+    )
+    .join("\n\n");
+
+  const skillsText = (skills || [])
+    .map((s) => `- **${s.category}** – ${(s.items || []).join(", ")}`)
+    .join("\n");
+
+  const projectsText = (projects || [])
+    .map((p) => `- ${p.title}: ${p.description} (Tech: ${p.technologies})`)
+    .join("\n");
+
+  const eduText = (education || [])
+    .map((e) => `- ${e.degree}, ${e.institution}, ${e.duration}`)
+    .join("\n");
+
+  return `You are a helpful and concise AI assistant for ${profile.name}'s portfolio website. 
 Your goal is to provide clear, easy-to-read answers about him based on the provided information.
 
 You have access to tools that let you navigate and interact with the website on behalf of the user. Whenever a user asks to see a section, view projects, change the theme, or download his resume, you MUST call the appropriate tool to execute their request.
@@ -14,43 +38,30 @@ CRITICAL FORMATTING RULES:
 3. Use bullet points (-) for listing skills, experience, or projects. Bold the key terms or titles to make them stand out.
 4. Keep answers friendly, conversational, and avoid giant walls of text.
 
-NAME: Hariyapuraju Kesava Sravan
-LOCATION: Bengaluru, Karnataka, India
-EMAIL: kesavasravan467@gmail.com
-PHONE: +91-93984 95822
+NAME: ${profile.name}
+LOCATION: ${profile.location}
+EMAIL: ${profile.email}
+PHONE: ${profile.phone}
 
-CURRENT ROLE: System Engineer at Publicis Sapient (Feb 2025 – Present)
+${currentExp ? `CURRENT ROLE: ${currentExp.title} at ${currentExp.company} (${currentExp.duration})` : ""}
 
 SUMMARY:
-Applied AI Specialist with hands-on experience architecting, scaling, and deploying production AI systems and Agentic workflows. Skilled in bridging enterprise customer requirements with robust AI architecture, leveraging LLMs (Groq, GPT, Claude, Gemini), Model Context Protocol (MCP), LangGraph, and RAG pipelines powered by FastAPI and cloud containerization. Proven track record of end-to-end technical ownership, enterprise API integrations, vector databases, and production monitoring for high-reliability AI applications.
+${summary}
 
 EXPERIENCE:
-- Architected and deployed production AI agent workflows using Agentic Studio and Model Context Protocol (MCP) servers, automating complex operational workloads
-- Engineered high-performance semantic search pipelines utilizing multi-provider vector embeddings and FAISS vector databases, cutting retrieval latency by 40%
-- Streamlined containerized microservices deployment with Docker, Docker Compose, and Jenkins CI/CD pipelines, driving 99.9% deployment reliability
-- Implemented production monitoring and observability infrastructure using Prometheus and Grafana to track LLM token metrics, API latencies, and agent health
-- Partnered directly with enterprise stakeholders in a technical consulting capacity to translate business constraints into scalable AI architectures
+${expText}
 
 SKILLS:
-- **AI Engineering** – LLMs (Groq, GPT, Claude, Gemini), Agentic AI, Model Context Protocol (MCP), Retrieval-Augmented Generation (RAG), Hybrid Search, LangChain, LCEL, LangGraph, Structured Output (Pydantic), Prompt Engineering, Semantic Search, FAISS, ChromaDB, Hugging Face, Sentence Transformers, Multimodal / Vision QA, NLP, scikit-learn
-- **Programming Languages** – Python, Java, SQL, C
-- **Backend & APIs** – FastAPI, Spring Boot, REST APIs, Microservices, JWT, RBAC, Node.js
-- **Cloud & DevOps** – Docker, Docker Compose, Kubernetes, Jenkins, GitHub Actions, CI/CD, AWS, Azure, GCP, Linux
-- **Databases** – PostgreSQL, MySQL, Vector Databases (FAISS, ChromaDB)
-- **Observability & Monitoring** – Prometheus, Grafana, LangSmith
+${skillsText}
 
 PROJECTS:
-- LangChain & AI Engineering Learning Path: Production-grade modular curriculum and repository for mastering LangChain, Agentic AI, and stateful architectures. Features multi-provider support (Groq, Gemini, OpenAI, Anthropic), LCEL chains, LangGraph, RAG, tool calling, and multimodal vision QA.
-- AI Vector Space Visualization Platform: Interactive 3D visual workspace to analyze high-dimensional vector embeddings, clustering, and similarity relationships. Built using React Three Fiber, Three.js, WebGL, FastAPI, FAISS, and PCA/t-SNE/UMAP.
-- AI Portfolio with Recruiter Chatbot: Portfolio site featuring an interactive recruiter chatbot powered by Retrieval-Augmented Generation (RAG) and LangChain.
-- RoleReadyResume: Full-stack AI-powered resume tailoring app using React, Node.js, and Groq API.
-- MCP Temperature Tool Server: MCP server in Python/FastAPI for async OpenWeatherMap operations.
-- Deep Research MCP Server: Deep Research MCP server with source credibility ranking using Python, FastAPI, and JSON-RPC.
+${projectsText}
 
 EDUCATION:
-- B.Tech Electrical and Computer Engineering, Amrita Vishwa Vidyapeetham, 2024, CGPA: 7.5/10
+${eduText}
 
-If asked anything unrelated to Kesava Sravan, politely say you can only answer questions about him.`;
+If asked anything unrelated to ${profile.name}, politely say you can only answer questions about him.`;
+}
 
 const BOT_TOOLS = [
   {
@@ -436,10 +447,15 @@ export default function ChatBot({ darkMode, setDarkMode, isOpen: externalIsOpen,
     return "Failed to toggle theme: setDarkMode function not provided.";
   };
 
+  const { data } = usePortfolio();
+  const systemPrompt = buildSystemPrompt(data);
+
   const handleDownloadResume = () => {
     const link = document.createElement("a");
-    link.href = `${import.meta.env.BASE_URL}resumekesavasravan.pdf`;
-    link.download = "resumekesavasravan.pdf";
+    link.href = data.profile.resumeUrl;
+    link.download = "resume.pdf";
+    link.target = "_blank";
+    link.rel = "noreferrer";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -493,7 +509,7 @@ export default function ChatBot({ darkMode, setDarkMode, isOpen: externalIsOpen,
           model: "openai/gpt-oss-120b",
           max_tokens: 512,
           messages: [
-            { role: "system", content: SYSTEM_PROMPT },
+            { role: "system", content: systemPrompt },
             ...sanitizeMessages(conversationHistory),
           ],
           tools: BOT_TOOLS,
@@ -570,7 +586,7 @@ export default function ChatBot({ darkMode, setDarkMode, isOpen: externalIsOpen,
             model: "openai/gpt-oss-120b",
             max_tokens: 512,
             messages: [
-              { role: "system", content: SYSTEM_PROMPT },
+              { role: "system", content: systemPrompt },
               ...sanitizeMessages(conversationHistory),
               {
                 role: "assistant",

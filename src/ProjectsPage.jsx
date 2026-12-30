@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, Github } from "lucide-react";
 import { motion } from "framer-motion";
-import { projectsData } from "./projectsData";
+import { usePortfolio } from "./context/usePortfolio";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -19,6 +19,9 @@ const itemVariants = {
 };
 
 export default function ProjectsPage() {
+  const { data } = usePortfolio();
+  const projectsData = data.projects || [];
+
   return (
     <main className="main-content" style={{ paddingTop: '8rem' }}>
       <motion.section 
