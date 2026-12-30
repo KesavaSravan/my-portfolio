@@ -422,6 +422,78 @@ export default function AdminPage({ darkMode, setDarkMode }) {
             />
           </div>
 
+          <h3 style={{ marginTop: "1.5rem" }}>Availability & Recruiter Info (Synced with Chatbot)</h3>
+          <div className="admin-field" style={{ flexDirection: "row", alignItems: "center", gap: "0.75rem" }}>
+            <input
+              id="open-to-roles"
+              type="checkbox"
+              checked={Boolean(draft.availability?.openToRoles)}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  availability: { ...draft.availability, openToRoles: e.target.checked }
+                })
+              }
+            />
+            <label htmlFor="open-to-roles" style={{ margin: 0, cursor: "pointer" }}>
+              Currently open to new roles
+            </label>
+          </div>
+          <div className="admin-grid-2">
+            <div className="admin-field">
+              <label>Availability Summary</label>
+              <input
+                className="admin-input"
+                value={draft.availability?.statusText || ""}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    availability: { ...draft.availability, statusText: e.target.value }
+                  })
+                }
+              />
+            </div>
+            <div className="admin-field">
+              <label>Preferred Roles</label>
+              <input
+                className="admin-input"
+                value={draft.availability?.preferredRoles || ""}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    availability: { ...draft.availability, preferredRoles: e.target.value }
+                  })
+                }
+              />
+            </div>
+            <div className="admin-field">
+              <label>Notice Period</label>
+              <input
+                className="admin-input"
+                value={draft.availability?.noticePeriod || ""}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    availability: { ...draft.availability, noticePeriod: e.target.value }
+                  })
+                }
+              />
+            </div>
+            <div className="admin-field">
+              <label>Preferred Location / Work Mode</label>
+              <input
+                className="admin-input"
+                value={draft.availability?.workMode || ""}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    availability: { ...draft.availability, workMode: e.target.value }
+                  })
+                }
+              />
+            </div>
+          </div>
+
           <h3 style={{ marginTop: "1.5rem" }}>Resume PDF</h3>
           <div className="admin-upload-box">
             <label className="admin-btn primary" style={{ cursor: "pointer" }}>

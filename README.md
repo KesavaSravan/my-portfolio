@@ -33,7 +33,7 @@ A highly polished, professional portfolio web application built with React, Vite
    ```env
    VITE_SUPABASE_URL=https://your-project-id.supabase.co
    VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-   VITE_GROQ_API_KEY=your-groq-api-key
+   GROQ_API_KEY=your-groq-api-key
    ```
    *Note: Get your Groq API key at [console.groq.com](https://console.groq.com) and your Supabase keys from **Project Settings → API**.*
 
@@ -63,7 +63,7 @@ This application is configured with a `vercel.json` file for single-page applica
    ```bash
    vercel
    ```
-3. During setup, Vercel will prompt you to link your Environment Variables. Be sure to provide `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_GROQ_API_KEY`!
+3. During setup, Vercel will prompt you to link your Environment Variables. Be sure to provide `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `GROQ_API_KEY` (kept server-side by `/api/chat`)!
 4. **Production Deploy**:
    ```bash
    vercel --prod

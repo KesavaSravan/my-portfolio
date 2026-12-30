@@ -26,15 +26,15 @@ create policy "Admin insert portfolio_content"
   on public.portfolio_content
   for insert
   to authenticated
-  with check ((auth.jwt() ->> 'email') = 'kesavasravan4679@gmail.com');
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kesavasravan4679@gmail.com');
 
 drop policy if exists "Admin update portfolio_content" on public.portfolio_content;
 create policy "Admin update portfolio_content"
   on public.portfolio_content
   for update
   to authenticated
-  using ((auth.jwt() ->> 'email') = 'kesavasravan4679@gmail.com')
-  with check ((auth.jwt() ->> 'email') = 'kesavasravan4679@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kesavasravan4679@gmail.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'kesavasravan4679@gmail.com');
 
 -- 5. Create public storage bucket for resume PDF & profile images
 insert into storage.buckets (id, name, public)
@@ -56,7 +56,7 @@ create policy "Admin upload portfolio-assets"
   to authenticated
   with check (
     bucket_id = 'portfolio-assets'
-    and (auth.jwt() ->> 'email') = 'kesavasravan4679@gmail.com'
+    and lower(coalesce(auth.jwt() ->> 'email', '')) = 'kesavasravan4679@gmail.com'
   );
 
 drop policy if exists "Admin update portfolio-assets" on storage.objects;
@@ -66,7 +66,7 @@ create policy "Admin update portfolio-assets"
   to authenticated
   using (
     bucket_id = 'portfolio-assets'
-    and (auth.jwt() ->> 'email') = 'kesavasravan4679@gmail.com'
+    and lower(coalesce(auth.jwt() ->> 'email', '')) = 'kesavasravan4679@gmail.com'
   );
 
 drop policy if exists "Admin delete portfolio-assets" on storage.objects;
@@ -76,5 +76,5 @@ create policy "Admin delete portfolio-assets"
   to authenticated
   using (
     bucket_id = 'portfolio-assets'
-    and (auth.jwt() ->> 'email') = 'kesavasravan4679@gmail.com'
+    and lower(coalesce(auth.jwt() ->> 'email', '')) = 'kesavasravan4679@gmail.com'
   );

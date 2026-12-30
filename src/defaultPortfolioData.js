@@ -14,6 +14,13 @@ export const defaultPortfolioData = {
     phoneHref: "tel:+919398495822",
     footerText: "© 2026 Hariyapuraju Kesava Sravan — Portfolio built with React & Framer Motion"
   },
+  availability: {
+    openToRoles: true,
+    statusText: "Open to exciting Applied AI, Agentic AI, and Backend Engineering roles.",
+    preferredRoles: "Applied AI Engineer, AI Systems Engineer, Backend Engineer",
+    noticePeriod: "Negotiable",
+    workMode: "Bengaluru / Hybrid / Remote"
+  },
   summary:
     "Applied AI Specialist with hands-on experience architecting, scaling, and deploying production AI systems and Agentic workflows. Skilled in bridging enterprise customer requirements with robust AI architecture, leveraging LLMs (Groq, GPT, Claude, Gemini), Model Context Protocol (MCP), LangGraph, and RAG pipelines powered by FastAPI and cloud containerization. Proven track record of end-to-end technical ownership, enterprise API integrations, vector databases, and production monitoring for high-reliability AI applications.",
   experiences: [

@@ -18,6 +18,10 @@ function mergeWithDefaults(remote) {
       ...defaultPortfolioData.profile,
       ...(remote.profile || {})
     },
+    availability: {
+      ...defaultPortfolioData.availability,
+      ...(remote.availability || {})
+    },
     experiences: Array.isArray(remote.experiences)
       ? remote.experiences
       : defaultPortfolioData.experiences,

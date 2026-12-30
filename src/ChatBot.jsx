@@ -5,7 +5,7 @@ import { usePortfolio } from "./context/usePortfolio";
 import "./ChatBot.css";
 
 function buildSystemPrompt(data) {
-  const { profile, summary, experiences, skills, projects, education } = data;
+  const { profile, availability, summary, experiences, skills, projects, education } = data;
   const currentExp = experiences?.[0];
   const expText = (experiences || [])
     .map(
@@ -20,12 +20,24 @@ function buildSystemPrompt(data) {
     .join("\n");
 
   const projectsText = (projects || [])
-    .map((p) => `- ${p.title}: ${p.description} (Tech: ${p.technologies})`)
+    .map(
+      (p) =>
+        `- ${p.title}: ${p.description} (Tech: ${p.technologies})${p.link ? ` [Link: ${p.link}]` : ""}`
+    )
     .join("\n");
 
   const eduText = (education || [])
     .map((e) => `- ${e.degree}, ${e.institution}, ${e.duration}`)
     .join("\n");
+
+  const availabilityText = availability
+    ? `AVAILABILITY & ROLES:
+- Open to new roles: ${availability.openToRoles ? "Yes" : "Not actively looking"}
+- Summary: ${availability.statusText || ""}
+- Preferred roles: ${availability.preferredRoles || ""}
+- Notice period: ${availability.noticePeriod || ""}
+- Preferred location/mode: ${availability.workMode || ""}`
+    : "";
 
   return `You are a helpful and concise AI assistant for ${profile.name}'s portfolio website. 
 Your goal is to provide clear, easy-to-read answers about him based on the provided information.
@@ -37,6 +49,7 @@ CRITICAL FORMATTING RULES:
 2. Write in short, easily readable paragraphs separated by blank lines.
 3. Use bullet points (-) for listing skills, experience, or projects. Bold the key terms or titles to make them stand out.
 4. Keep answers friendly, conversational, and avoid giant walls of text.
+5. When mentioning a project that has a Link, include it as a clickable markdown link [View on GitHub](url).
 
 NAME: ${profile.name}
 LOCATION: ${profile.location}
@@ -44,6 +57,8 @@ EMAIL: ${profile.email}
 PHONE: ${profile.phone}
 
 ${currentExp ? `CURRENT ROLE: ${currentExp.title} at ${currentExp.company} (${currentExp.duration})` : ""}
+
+${availabilityText}
 
 SUMMARY:
 ${summary}
@@ -489,25 +504,17 @@ export default function ChatBot({ darkMode, setDarkMode, isOpen: externalIsOpen,
     setLoading(true);
 
     try {
-      const apiKey = import.meta.env.VITE_GROQ_API_KEY;
-      if (!apiKey || apiKey === "your_groq_api_key_here") {
-        throw new Error("Groq API key not configured. Please add VITE_GROQ_API_KEY in your .env file or deployment settings.");
-      }
-
       const conversationHistory = [
         ...messages,
         userMessage
-      ];
+      ].slice(-12);
 
-      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      const response = await fetch("/api/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: "openai/gpt-oss-120b",
-          max_tokens: 512,
           messages: [
             { role: "system", content: systemPrompt },
             ...sanitizeMessages(conversationHistory),
@@ -576,15 +583,12 @@ export default function ChatBot({ darkMode, setDarkMode, isOpen: externalIsOpen,
 
         setMessages((prev) => [...prev, assistantToolMsg, ...toolResponses]);
 
-        const secondResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        const secondResponse = await fetch("/api/chat", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
           },
           body: JSON.stringify({
-            model: "openai/gpt-oss-120b",
-            max_tokens: 512,
             messages: [
               { role: "system", content: systemPrompt },
               ...sanitizeMessages(conversationHistory),
